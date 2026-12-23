@@ -14,7 +14,7 @@ exports.getDashboardData = async (req, res) => {
       { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
 
-    console.log("totalIncome", { totalIncome, userId: isValidObjectId(userId) });
+    // console.log("totalIncome", { totalIncome, userId: isValidObjectId(userId) });
 
     const totalExpense = await Expense.aggregate([
       { $match: { userId: userObjectId } },
@@ -30,7 +30,7 @@ exports.getDashboardData = async (req, res) => {
     // Get total income for last 60 days
     const incomeLast60Days = last60DaysIncomeTransactions.reduce(
       (sum, transaction) => sum + transaction.amount,
-      0
+      0,
     );
 
     // Get expense transactions in the last 30 days
@@ -42,7 +42,7 @@ exports.getDashboardData = async (req, res) => {
     // Get total expenses for last 30 days
     const expensesLast30Days = last30DaysExpenseTransactions.reduce(
       (sum, transaction) => sum + transaction.amount,
-      0
+      0,
     );
 
     // -------------------
@@ -64,7 +64,8 @@ exports.getDashboardData = async (req, res) => {
 
     // Final response
     res.json({
-      totalBalance: (totalIncome[0]?.total || 0) - (totalExpense[0]?.total || 0),
+      totalBalance:
+        (totalIncome[0]?.total || 0) - (totalExpense[0]?.total || 0),
       totalIncome: totalIncome[0]?.total || 0,
       totalExpense: totalExpense[0]?.total || 0,
       last30DaysExpenses: {

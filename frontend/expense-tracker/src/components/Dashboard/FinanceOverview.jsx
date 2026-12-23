@@ -1,33 +1,32 @@
-import React from 'react'
-import CustomPieChart from '../Charts/CustomPieChart';
-import { addThousandsSeparator } from '../../utils/helper';
+import React from "react";
+import CustomPieChart from "../Charts/CustomPieChart";
+import { addThousandsSeparator } from "../../utils/helper";
 
-const COLORS=["#FF6900","#875CF5","#FA2C37"];
+const COLORS = ["#FF6900", "#875CF5", "#FA2C37"];
 
-const FinanceOverview = ({totalBalance,totalIncome,totalExpense}) => {
-
-  const balanceData=[
-    {name:"Total Income",amount:totalIncome},
-    {name:"Total Balance",amount:totalBalance},
-    {name:"Total Expense",amount:totalExpense},
+const FinanceOverview = ({ totalBalance, totalIncome, totalExpense }) => {
+  const balanceData = [
+    { name: "Total Income", amount: totalIncome },
+    { name: "Total Balance", amount: totalBalance },
+    { name: "Total Expense", amount: totalExpense },
   ];
-console.log(totalIncome, totalExpense);
+  // console.log(totalIncome, totalExpense);
 
   return (
-   <div className='card'>
-    <div className='flex items-center justify-between'>
-      <h5 className='text-lg'>Financial Overview</h5>
+    <div className="card">
+      <div className="flex items-center justify-between">
+        <h5 className="text-lg">Financial Overview</h5>
+      </div>
+
+      <CustomPieChart
+        data={balanceData}
+        label="Total Balance"
+        totalAmount={`₹${addThousandsSeparator(totalBalance)}`}
+        colors={COLORS}
+        showTextAnchor
+      />
     </div>
+  );
+};
 
-    <CustomPieChart
-    data={balanceData}
-    label="Total Balance"
-    totalAmount={`₹${addThousandsSeparator(totalBalance)}`}
-    colors={COLORS}
-    showTextAnchor
-    />
-   </div>
-  )
-}
-
-export default FinanceOverview
+export default FinanceOverview;
