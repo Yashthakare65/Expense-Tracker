@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
-const multer = require("multer");
+const upload = require("../middleware/uploadMiddleware");
+
 const {
   registerUser,
   loginUser,
@@ -9,33 +10,29 @@ const {
 const { protect } = require("../middleware/authMiddleware");
 const cloudinary = require("../config/cloudinary");
 
-// ---------- Multer Memory Storage ----------
-const storage = multer.memoryStorage();
-const upload = multer({
-  storage,
-  limits: {
-    fileSize: 5 * 1024 * 1024,
-  },
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = ["image/jpeg", "image/png", "image/jpg"];
-
-    if (allowedTypes.includes(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error("Only JPEG, JPG and PNG formats are allowed"), false);
-    }
-  },
-});
-
 // ---------- Upload Endpoint ----------
 router.post("/upload-image", (req, res) => {
   upload.single("image")(req, res, async (err) => {
     if (err) {
-      console.error("MULTER ERROR:", err);
+      console.error("UPLOAD ERROR:", err.message);
+
+      if (err.code === "UNSUPPORTED_IMAGE_FORMAT") {
+        return res.status(400).json({
+          success: false,
+          message: err.message,
+        });
+      }
+
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(400).json({
+          success: false,
+          message: "Image size must not exceed 5 MB.",
+        });
+      }
 
       return res.status(400).json({
-        message: "Multer rejected the upload",
-        error: err.message,
+        success: false,
+        message: err.message || "Image upload failed.",
       });
     }
 
